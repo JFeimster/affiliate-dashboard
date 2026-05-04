@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Vellum Affiliate Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;700;900&family=JetBrains+Mono:wght@300;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+          --vellum-bg: rgba(255, 255, 255, 0.35);
+          --vellum-border: rgba(255, 255, 255, 0.5);
+          --ink-primary: #0a0c10;
+          --ink-secondary: #4a4d55;
+          --accent-glow: rgba(56, 189, 248, 0.15);
+          --paper-shadow: 0 20px 50px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.02);
+      }
+
+      * {
+          margin: 0;
+          padding: 0;
+          box-sizing: border-box;
+          -webkit-font-smoothing: antialiased;
+      }
+
+      body {
+          background-color: #f1f2f4;
+          background-image:
+              radial-gradient(circle at 20% 20%, #e0e7ff 0%, transparent 40%),
+              radial-gradient(circle at 80% 80%, #fae8ff 0%, transparent 40%);
+          font-family: 'Inter', sans-serif;
+          color: var(--ink-primary);
+          min-height: 100vh;
+          overflow-x: hidden;
+          display: flex;
+      }
+
+      /* SVG Grain Filter Overlay */
+      .grain-overlay {
+          position: fixed;
+          top: 0;
+          left: 0;
+          width: 100%;
+          height: 100%;
+          pointer-events: none;
+          z-index: 9999;
+          opacity: 0.04;
+          mix-blend-mode: multiply;
+      }
+
+      /* Layout Structure */
+      .sidebar {
+          width: 280px;
+          height: 100vh;
+          padding: 40px;
+          display: flex;
+          flex-direction: column;
+          gap: 60px;
+          position: sticky;
+          top: 0;
+          z-index: 10;
+      }
+
+      .main-stage {
+          flex: 1;
+          padding: 40px 60px 80px 20px;
+          max-width: 1400px;
+          position: relative;
+      }
+
+      /* Material Component: Vellum Sheet */
+      .vellum-sheet {
+          background: var(--vellum-bg);
+          backdrop-filter: blur(16px) saturate(120%);
+          -webkit-backdrop-filter: blur(16px) saturate(120%);
+          border: 1px solid var(--vellum-border);
+          box-shadow: var(--paper-shadow);
+          border-radius: 4px;
+          position: relative;
+          transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s ease;
+          animation: sheet-reveal 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+          opacity: 0;
+      }
+
+      @keyframes sheet-reveal {
+          from { transform: translateY(20px) scale(0.98); opacity: 0; }
+          to { transform: translateY(0) scale(1); opacity: 1; }
+      }
+
+      .vellum-sheet:hover {
+          box-shadow: 0 30px 60px rgba(0, 0, 0, 0.08);
+          transform: translateY(-2px);
+      }
+
+      /* Typography & Branding */
+      .logo {
+          font-weight: 900;
+          font-size: 1.2rem;
+          letter-spacing: -0.03em;
+          text-transform: uppercase;
+      }
+
+      .nav-item {
+          font-size: 0.85rem;
+          font-weight: 500;
+          color: var(--ink-secondary);
+          text-decoration: none;
+          margin-bottom: 24px;
+          display: block;
+          transition: color 0.3s ease;
+      }
+
+      .nav-item:hover, .nav-item.active {
+          color: var(--ink-primary);
+      }
+
+      .mono {
+          font-family: 'JetBrains Mono', monospace;
+          letter-spacing: -0.02em;
+      }
+
+      /* Hero Section - Stratified Stacking */
+      .hero-stack {
+          display: grid;
+          grid-template-columns: 2fr 1fr;
+          gap: 30px;
+          margin-bottom: 60px;
+      }
+
+      .primary-card {
+          padding: 60px;
+          height: 480px;
+          display: flex;
+          flex-direction: column;
+          justify-content: space-between;
+          overflow: hidden;
+      }
+
+      .secondary-card {
+          padding: 40px;
+          height: 480px;
+          display: flex;
+          flex-direction: column;
+          background: rgba(255, 255, 255, 0.2);
+      }
+
+      .label {
+          font-size: 0.7rem;
+          text-transform: uppercase;
+          letter-spacing: 0.15em;
+          font-weight: 700;
+          color: var(--ink-secondary);
+          margin-bottom: 12px;
+          display: block;
+      }
+
+      .big-digit {
+          font-size: 5rem;
+          font-weight: 900;
+          line-height: 0.9;
+          letter-spacing: -0.05em;
+      }
+
+      .stat-grid {
+          display: grid;
+          grid-template-columns: repeat(3, 1fr);
+          gap: 30px;
+          margin-top: 60px;
+      }
+
+      /* Application List - Layering Metaphor */
+      .app-row {
+          padding: 24px;
+          border-bottom: 1px solid rgba(0,0,0,0.03);
+          display: grid;
+          grid-template-columns: 2fr 1fr 1fr 1fr auto;
+          align-items: center;
+          transition: background 0.3s ease;
+      }
+
+      .app-row:hover {
+          background: rgba(255,255,255,0.4);
+      }
+
+      .status-pill {
+          padding: 4px 12px;
+          border-radius: 100px;
+          font-size: 0.65rem;
+          font-weight: 700;
+          text-transform: uppercase;
+          background: rgba(0,0,0,0.05);
+          display: inline-block;
+      }
+
+      /* Data Visualization Placeholder */
+      .v-stack {
+          display: flex;
+          align-items: flex-end;
+          gap: 8px;
+          height: 100px;
+      }
+
+      .v-bar {
+          flex: 1;
+          background: var(--ink-primary);
+          opacity: 0.1;
+          transition: height 1s ease, opacity 0.3s ease;
+          border-radius: 1px;
+      }
+
+      .v-bar:hover {
+          opacity: 0.8;
+      }
+
+      /* Stratification layers */
+      .layer-shadow {
+          position: absolute;
+          top: 20px;
+          left: 20px;
+          right: -20px;
+          bottom: -20px;
+          background: rgba(0,0,0,0.02);
+          z-index: -1;
+          filter: blur(20px);
+      }
+
+      .accent-dot {
+          width: 8px;
+          height: 8px;
+          background: #3b82f6;
+          border-radius: 50%;
+          display: inline-block;
+          margin-right: 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <svg class="grain-overlay">
+      <filter id="grain">
+        <feTurbulence
+          type="fractalNoise"
+          baseFrequency="0.65"
+          numOctaves="3"
+          stitchTiles="stitch"
+        />
+        <feColorMatrix type="saturate" values="0" />
+      </filter>
+      <rect width="100%" height="100%" filter="url(#grain)" />
+    </svg>
+
+    <aside class="sidebar">
+      <div class="logo">Vellum Affiliate</div>
+      <nav>
+        <a href="#" class="nav-item active">OVERVIEW</a>
+        <a href="#" class="nav-item">APPLICATIONS</a>
+        <a href="#" class="nav-item">COMMISSIONS</a>
+        <a href="#" class="nav-item">BORROWERS</a>
+        <a href="#" class="nav-item">REPORTS</a>
+      </nav>
+      <div style="margin-top: auto;">
+        <span class="label">Broker ID</span>
+        <span class="mono" style="font-size: 0.8rem;">AX-992-01</span>
+      </div>
+    </aside>
+
+    <main class="main-stage">
+      <div class="hero-stack">
+        <div class="vellum-sheet primary-card" style="animation-delay: 0.1s;">
+          <div>
+            <span class="label">Portfolio Volume (30D)</span>
+            <div class="big-digit mono">$2.84M</div>
+          </div>
+
+          <div
+            style="display: flex; justify-content: space-between; align-items: flex-end;"
+          >
+            <div style="max-width: 200px;">
+              <span class="label">Conversion</span>
+              <div class="mono" style="font-size: 1.5rem;">
+                12.4%
+                <span style="font-size: 0.8rem; color: #10b981;">+2.1%</span>
+              </div>
+            </div>
+            <div class="v-stack" style="width: 300px;">
+              <div class="v-bar" style="height: 40%;"></div>
+              <div class="v-bar" style="height: 60%;"></div>
+              <div class="v-bar" style="height: 45%;"></div>
+              <div class="v-bar" style="height: 90%;"></div>
+              <div class="v-bar" style="height: 75%;"></div>
+              <div class="v-bar" style="height: 85%;"></div>
+              <div class="v-bar" style="height: 100%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="vellum-sheet secondary-card" style="animation-delay: 0.2s;">
+          <span class="label">Net Commission</span>
+          <div class="mono" style="font-size: 2.5rem; margin-bottom: 40px;">
+            $42,102.00
+          </div>
+
+          <div
+            style="flex: 1; border-top: 1px solid rgba(0,0,0,0.05); padding-top: 20px;"
+          >
+            <div
+              style="display: flex; justify-content: space-between; margin-bottom: 15px;"
+            >
+              <span class="label" style="margin: 0;">Tier Progress</span>
+              <span class="mono" style="font-size: 0.7rem;">LEVEL 4</span>
+            </div>
+            <div
+              style="height: 2px; background: rgba(0,0,0,0.05); width: 100%; position: relative;"
+            >
+              <div
+                style="height: 100%; width: 65%; background: var(--ink-primary);"
+              ></div>
+            </div>
+            <p
+              style="font-size: 0.75rem; color: var(--ink-secondary); margin-top: 20px; line-height: 1.5;"
+            >
+              You are $12k away from unlocking the 2.5% premium commission
+              bracket.
+            </p>
+          </div>
+
+          <button
+            style="background: var(--ink-primary); color: white; border: none; padding: 16px; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; cursor: pointer; margin-top: 20px;"
+          >
+            Request Payout
+          </button>
+        </div>
+      </div>
+
+      <div class="vellum-sheet" style="padding: 20px; animation-delay: 0.3s;">
+        <div
+          style="padding: 20px 24px; display: flex; justify-content: space-between; align-items: center;"
+        >
+          <span class="label" style="margin:0;"
+            >Recent Active Applications</span
+          >
+          <span
+            class="mono"
+            style="font-size: 0.7rem; color: var(--ink-secondary);"
+            >Showing 4 of 128</span
+          >
+        </div>
+
+        <div class="app-row">
+          <div>
+            <div style="font-weight: 700; font-size: 0.9rem;">
+              Northwood Logistics Series A
+            </div>
+            <div
+              class="mono"
+              style="font-size: 0.7rem; color: var(--ink-secondary); margin-top: 4px;"
+            >
+              APP-8829-X
+            </div>
+          </div>
+          <div class="mono" style="font-size: 0.85rem;">$450,000</div>
+          <div>
+            <span
+              class="status-pill"
+              style="background: #dcfce7; color: #166534;"
+              >Underwriting</span
+            >
+          </div>
+          <div class="mono" style="font-size: 0.75rem;">12 Oct 2023</div>
+          <div style="cursor: pointer; opacity: 0.4;">→</div>
+        </div>
+
+        <div class="app-row">
+          <div>
+            <div style="font-weight: 700; font-size: 0.9rem;">
+              Elena Rodriguez - SBA Loan
+            </div>
+            <div
+              class="mono"
+              style="font-size: 0.7rem; color: var(--ink-secondary); margin-top: 4px;"
+            >
+              APP-9102-B
+            </div>
+          </div>
+          <div class="mono" style="font-size: 0.85rem;">$125,000</div>
+          <div>
+            <span
+              class="status-pill"
+              style="background: #fef9c3; color: #854d0e;"
+              >Documents Pending</span
+            >
+          </div>
+          <div class="mono" style="font-size: 0.75rem;">11 Oct 2023</div>
+          <div style="cursor: pointer; opacity: 0.4;">→</div>
+        </div>
+
+        <div class="app-row">
+          <div>
+            <div style="font-weight: 700; font-size: 0.9rem;">
+              Apex Tech Equity Bridge
+            </div>
+            <div
+              class="mono"
+              style="font-size: 0.7rem; color: var(--ink-secondary); margin-top: 4px;"
+            >
+              APP-7732-L
+            </div>
+          </div>
+          <div class="mono" style="font-size: 0.85rem;">$1,200,000</div>
+          <div>
+            <span
+              class="status-pill"
+              style="background: #e0f2fe; color: #075985;"
+              >Verification</span
+            >
+          </div>
+          <div class="mono" style="font-size: 0.75rem;">10 Oct 2023</div>
+          <div style="cursor: pointer; opacity: 0.4;">→</div>
+        </div>
+
+        <div class="app-row" style="border: none;">
+          <div>
+            <div style="font-weight: 700; font-size: 0.9rem;">
+              CloudScale Systems
+            </div>
+            <div
+              class="mono"
+              style="font-size: 0.7rem; color: var(--ink-secondary); margin-top: 4px;"
+            >
+              APP-0012-K
+            </div>
+          </div>
+          <div class="mono" style="font-size: 0.85rem;">$65,000</div>
+          <div><span class="status-pill">Draft</span></div>
+          <div class="mono" style="font-size: 0.75rem;">09 Oct 2023</div>
+          <div style="cursor: pointer; opacity: 0.4;">→</div>
+        </div>
+      </div>
+
+      <div
+        style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-top: 40px;"
+      >
+        <div class="vellum-sheet" style="padding: 40px; animation-delay: 0.4s;">
+          <span class="label">Lead Sources</span>
+          <div style="margin-top: 20px;">
+            <div
+              style="display: flex; justify-content: space-between; margin-bottom: 12px;"
+            >
+              <span style="font-size: 0.8rem;">Direct Referral</span>
+              <span class="mono" style="font-size: 0.8rem;">64%</span>
+            </div>
+            <div
+              style="height: 4px; background: rgba(0,0,0,0.03); width: 100%;"
+            >
+              <div
+                style="height: 100%; width: 64%; background: var(--ink-primary);"
+              ></div>
+            </div>
+          </div>
+          <div style="margin-top: 20px;">
+            <div
+              style="display: flex; justify-content: space-between; margin-bottom: 12px;"
+            >
+              <span style="font-size: 0.8rem;">Inbound SEO</span>
+              <span class="mono" style="font-size: 0.8rem;">22%</span>
+            </div>
+            <div
+              style="height: 4px; background: rgba(0,0,0,0.03); width: 100%;"
+            >
+              <div
+                style="height: 100%; width: 22%; background: var(--ink-primary); opacity: 0.6;"
+              ></div>
+            </div>
+          </div>
+        </div>
+
+        <div
+          class="vellum-sheet"
+          style="padding: 40px; animation-delay: 0.5s; background: rgba(10, 12, 16, 0.03); border: 1px dashed rgba(0,0,0,0.1);"
+        >
+          <span class="label">Quick Actions</span>
+          <div
+            style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 20px;"
+          >
+            <div
+              style="padding: 20px; background: white; border-radius: 4px; font-size: 0.75rem; font-weight: 700; cursor: pointer;"
+            >
+              + NEW APP
+            </div>
+            <div
+              style="padding: 20px; background: white; border-radius: 4px; font-size: 0.75rem; font-weight: 700; cursor: pointer;"
+            >
+              SHARE LINK
+            </div>
+            <div
+              style="padding: 20px; background: white; border-radius: 4px; font-size: 0.75rem; font-weight: 700; cursor: pointer;"
+            >
+              CALCULATOR
+            </div>
+            <div
+              style="padding: 20px; background: white; border-radius: 4px; font-size: 0.75rem; font-weight: 700; cursor: pointer;"
+            >
+              SUPPORT
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <script>
+      // Subtle Parallax effect on Vellum sheets
+      document.addEventListener('mousemove', (e) => {
+          const sheets = document.querySelectorAll('.vellum-sheet');
+          const x = (window.innerWidth / 2 - e.pageX) / 50;
+          const y = (window.innerHeight / 2 - e.pageY) / 50;
+
+          sheets.forEach((sheet, index) => {
+              const factor = (index + 1) * 0.2;
+              sheet.style.transform = `translate3d(${x * factor}px, ${y * factor}px, 0)`;
+          });
+      });
+
+      // Initialize Bar animations
+      const bars = document.querySelectorAll('.v-bar');
+      bars.forEach(bar => {
+          const targetHeight = bar.style.height;
+          bar.style.height = '0';
+          setTimeout(() => {
+              bar.style.height = targetHeight;
+          }, 600);
+      });
+    </script>
+  </body>
+</html>
